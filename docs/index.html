@@ -19,11 +19,13 @@
     .languages a:hover { text-decoration: underline; }
     .languages a:focus-visible { outline: 2px solid #176c65; outline-offset: 3px; }
     .languages svg { flex: none; border-radius: 2px; overflow: hidden; }
-    .policy { scroll-margin-top: 6rem; }
-    #de:not(:target), #de:target ~ #en { display: none; }
+    .language-target { position: absolute; top: 0; inset-inline-start: 0; width: 1px; height: 1px; }
+    #de:not(:target) ~ main #policy-de, #de:target ~ main #policy-en { display: none; }
   </style>
 </head>
 <body>
+  <span class="language-target" id="en" aria-hidden="true"></span>
+  <span class="language-target" id="de" aria-hidden="true"></span>
   <main>
     <p class="brand">PartiSplit</p>
     <nav class="languages" aria-label="Language / Sprache">
@@ -42,7 +44,7 @@
         </svg>Deutsch
       </a>
     </nav>
-    <article class="policy" id="de" lang="de">
+    <article class="policy" id="policy-de" lang="de">
       <h1>Datenschutzerklärung</h1>
 
       <h2>Verantwortlicher und Kontakt</h2>
@@ -66,7 +68,7 @@
       <h2>Deine Rechte</h2>
       <p>Für personenbezogene Daten, die der Entwickler verarbeitet, hast du nach Maßgabe der DSGVO das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung sowie gegebenenfalls auf Datenübertragbarkeit und Widerspruch. Du kannst dich außerdem bei der <a href="https://dsb.gv.at/eingabe-an-die-dsb/beschwerde">österreichischen Datenschutzbehörde</a> beschweren.</p>
     </article>
-    <article class="policy" id="en" lang="en">
+    <article class="policy" id="policy-en" lang="en">
       <h1>Privacy Policy</h1>
 
       <h2>Data controller and contact</h2>
