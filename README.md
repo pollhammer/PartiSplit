@@ -6,14 +6,16 @@
 **PDF scores ➔ individual sheet music parts**<br>
 [Manuel Pollhammer](https://www.pollhammer.org)
 
-![Android](https://img.shields.io/badge/Android-5.0%2B-3DDC84?logo=android&logoColor=white)
-![Version](https://img.shields.io/badge/version-1.0.1-176c65)
-![Offline](https://img.shields.io/badge/Internet%20permission-none-success)
-![Cost](https://img.shields.io/badge/cost-free-success)
-![Languages](https://img.shields.io/badge/languages-9-blue)
+<p>
+  <picture><img src="https://img.shields.io/badge/Android-5.0%2B-3DDC84?logo=android&logoColor=white" alt="Android"></picture>
+  <picture><img src="https://img.shields.io/badge/version-1.0.1-176c65" alt="Version"></picture>
+  <picture><img src="https://img.shields.io/badge/Internet%20permission-none-success" alt="Offline"></picture>
+  <picture><img src="https://img.shields.io/badge/cost-free-success" alt="Cost"></picture>
+  <picture><img src="https://img.shields.io/badge/languages-9-blue" alt="Languages"></picture>
+</p>
 
 <p>
-  <img src="./logo/google-play.svg" height="28" alt="Google Play download (not yet available)" title="Not yet available on Google Play">&nbsp;
+  <picture><img src="./logo/google-play.svg" height="28" alt="Google Play download (not yet available)" title="Not yet available on Google Play"></picture>&nbsp;
   <a href="https://github.com/pollhammer/PartiSplit/releases/download/partisplit_v1.0.1/PartiSplit-v1.0.1.apk"><img src="./logo/github-apk-download.svg" height="28" alt="Download PartiSplit v1.0.1 APK from GitHub"></a>
 </p>
 
