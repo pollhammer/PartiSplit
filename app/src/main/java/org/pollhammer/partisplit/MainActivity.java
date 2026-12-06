@@ -179,10 +179,10 @@ public class MainActivity extends Activity {
         info.append("Puch bei Hallein\nSalzburg\n\n");
         appendImprintIcon(info,R.drawable.ic_imprint_web);
         appendImprintLink(info,"www.pollhammer.org",()->openExternal("https://www.pollhammer.org"));
-        info.append("\n");
+        appendImprintLinkGap(info);
         appendImprintIcon(info,R.drawable.ic_imprint_github);
         appendImprintLink(info,"PartiSplit",()->openExternal("https://github.com/pollhammer/PartiSplit"));
-        info.append("\n");
+        appendImprintLinkGap(info);
         appendImprintIcon(info,R.drawable.ic_imprint_privacy);
         appendImprintLink(info,"Privacy policy",()->openExternal("https://pollhammer.github.io/PartiSplit/"));
         int linkEnd=info.length();
@@ -199,6 +199,13 @@ public class MainActivity extends Activity {
             message.setLinkTextColor(close.getTextColors());
             message.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
         }
+    }
+
+    private void appendImprintLinkGap(android.text.SpannableStringBuilder info){
+        int start=info.length();
+        info.append("\n \n");
+        info.setSpan(new android.text.style.RelativeSizeSpan(.25f),start+1,info.length(),
+            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
     }
 
     private void appendImprintIcon(android.text.SpannableStringBuilder info,int resource){
