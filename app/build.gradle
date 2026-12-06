@@ -3,13 +3,13 @@ plugins { id 'com.android.application' }
 def repositoryName = System.getenv('GITHUB_REPOSITORY') ?: 'pollhammer/PartiSplit'
 android {
  namespace 'org.pollhammer.partisplit'
- compileSdk 35
+ compileSdk 36
  defaultConfig {
   applicationId 'org.pollhammer.partisplit'
   minSdk 21
-  targetSdk 34
-  versionCode 6
-  versionName '0.3.2'
+  targetSdk 36
+  versionCode 7
+  versionName '1.0.1'
   buildConfigField 'String', 'REPOSITORY_URL', '"https://github.com/' + repositoryName + '"'
  }
  buildFeatures { buildConfig true }

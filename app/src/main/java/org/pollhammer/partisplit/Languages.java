@@ -124,6 +124,7 @@ public final class Languages {
         add("Web: ","Sito web: ","Web: ","Site web : ","Сайт: ","ウェブサイト: ","网站：","Strona WWW: ");
         add("Settings","Impostazioni","Ajustes","Paramètres","Настройки","設定","设置","Ustawienia");
         add("Contact","Contatti","Contacto","Contact","Связаться","お問い合わせ","联系","Kontakt");
+        add("Privacy policy","Informativa sulla privacy","Política de privacidad","Politique de confidentialité","Политика конфиденциальности","プライバシーポリシー","隐私政策","Polityka prywatności");
         add("Legal notice","Note legali","Aviso legal","Mentions légales","Правовая информация","法的情報","法律声明","Informacje prawne");
         add("No email app available","Nessuna app email disponibile","No hay una aplicación de correo disponible","Aucune application de messagerie disponible","Нет приложения для электронной почты","メールアプリがありません","没有可用的邮件应用","Brak aplikacji pocztowej");
  }

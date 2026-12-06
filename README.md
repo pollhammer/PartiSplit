@@ -2,12 +2,12 @@
 
 <img src="logo/logo.svg" width="800" alt="PartiSplit Logo">
 
-# PartiSplit <br>v0.3.2
+# PartiSplit <br>v1.0.1
 **PDF scores ➔ individual sheet music parts**<br>
 [Manuel Pollhammer](https://www.pollhammer.org)
 
 ![Android](https://img.shields.io/badge/Android-5.0%2B-3DDC84?logo=android&logoColor=white)
-![Version](https://img.shields.io/badge/version-0.3.2-176c65)
+![Version](https://img.shields.io/badge/version-1.0.1-176c65)
 ![Offline](https://img.shields.io/badge/Internet%20permission-none-success)
 ![Cost](https://img.shields.io/badge/cost-free-success)
 ![Languages](https://img.shields.io/badge/languages-9-blue)
@@ -52,12 +52,11 @@ PartiSplit is inspired by [Partifi](https://partifi.org), a well-established web
 
 ---
 
-## 🛠️ New in v0.3.2: Language & Menu Update
+## 🛠️ New in v1.0.1: Android 16 & Privacy
 
-* **Polish interface:** Polish joins the language selector, bringing the total to nine.
-* **Updated menu:** Help, Settings, Contact and Legal notice have distinct icons. The existing detection, PDF quality, preset, page and zoom options are grouped under Settings.
-* **Contact and legal notice:** Contact opens an email draft. The legal notice contains the developer name, location, website and a link to the PartiSplit repository.
-* **Clearer main screen:** Open PDF, Projects and Menu have a stronger teal tint to distinguish them from the editing controls. The developer credit and website link are now shown only in the legal notice.
+* **Android 16:** PartiSplit now targets API level 36, with the editor and controls kept clear of the system bars. Android 5.0 remains the minimum version.
+* **Legal notice:** The developer name matches the link colour, and the app version appears below the links.
+* **Privacy policy:** A new link in the legal notice opens the [English and German privacy policy](https://pollhammer.github.io/PartiSplit/).
 
 ---
 
@@ -102,7 +101,7 @@ PartiSplit is inspired by [Partifi](https://partifi.org), a well-established web
 
 ## ⚙️ Build from Source
 
-JDK 17, Android SDK 35 and Gradle 8.9 are required.
+JDK 17, Android SDK 36 and Gradle 8.11.1 are required.
 
 ```bash
 bash tests/test.sh

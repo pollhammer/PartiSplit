@@ -69,8 +69,25 @@ public class MainActivity extends Activity {
         b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xffacd1cb));
         b.setTextColor(INK);
     }
+    private void applySystemBarInsets(View layout){
+        if(Build.VERSION.SDK_INT<35)return;
+        WindowInsetsController controller=getWindow().getInsetsController();
+        if(controller!=null){
+            int lightBars=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            controller.setSystemBarsAppearance(lightBars,lightBars);
+        }
+        layout.setOnApplyWindowInsetsListener((view,insets)->{
+            android.graphics.Insets safe=insets.getInsets(
+                WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            view.setPadding(dp(8)+safe.left,dp(5)+safe.top,dp(8)+safe.right,dp(5)+safe.bottom);
+            return insets;
+        });
+        layout.requestApplyInsets();
+    }
     private void buildUI(){
         LinearLayout layout=new LinearLayout(this);layout.setOrientation(1);layout.setPadding(dp(8),dp(5),dp(8),dp(5));layout.setBackgroundColor(0xfff2f5f5);setContentView(layout);
+        applySystemBarInsets(layout);
         LinearLayout header=row();layout.addView(header);TextView heading=text("PartiSplit - "+BuildConfig.VERSION_NAME,20);heading.setTypeface(null,Typeface.BOLD);header.addView(heading,new LinearLayout.LayoutParams(0,-2,1));Button language=new Button(this);language.setText(Languages.SHORT[Languages.index(languageCode)]);language.setAllCaps(false);language.setTextSize(12);language.setMinWidth(dp(44));language.setMinimumWidth(dp(44));language.setMinHeight(dp(34));language.setMinimumHeight(dp(34));language.setPadding(dp(6),0,dp(6),0);language.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xffe0ece9));language.setContentDescription(tr("Sprache auswählen","Select language"));language.setOnClickListener(v->chooseLanguage());header.addView(language,new LinearLayout.LayoutParams(-2,-2));
         status=text(tr("Partitur öffnen · Alles bleibt auf dem Gerät","Open a score · Everything stays on your device"),12);status.setSingleLine(true);status.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);layout.addView(status);
         LinearLayout top=row();layout.addView(top);navigationButton(top,tr("PDF öffnen","Open PDF"),this::pickPdf);navigationButton(top,tr("Projekte","Projects"),this::showProjects);navigationButton(top,tr("Menü","Menu"),this::menu);
@@ -163,10 +180,23 @@ public class MainActivity extends Activity {
         appendImprintLink(info,"www.pollhammer.org",()->openExternal("https://www.pollhammer.org"));
         info.append("\nGitHub: ");
         appendImprintLink(info,"PartiSplit",()->openExternal("https://github.com/pollhammer/PartiSplit"));
+        info.append("\n");
+        appendImprintLink(info,tr("Datenschutzerklärung","Privacy policy"),
+            ()->openExternal("https://pollhammer.github.io/PartiSplit/"));
+        int linkEnd=info.length();
+        info.append("\n \n");
+        info.setSpan(new android.text.style.RelativeSizeSpan(.45f),linkEnd+1,info.length(),flags);
+        info.append("v").append(BuildConfig.VERSION_NAME);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("Impressum","Legal notice"))
             .setMessage(info).setPositiveButton(tr("Schließen","Close"),null).show();
+        Button close=dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        info.setSpan(new android.text.style.ForegroundColorSpan(close.getCurrentTextColor()),0,nameEnd,flags);
         TextView message=dialog.findViewById(android.R.id.message);
-        if(message!=null)message.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+        if(message!=null){
+            message.setText(info);
+            message.setLinkTextColor(close.getTextColors());
+            message.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+        }
     }
 
     private void appendImprintLink(android.text.SpannableStringBuilder info,String label,Runnable open){
