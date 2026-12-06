@@ -2,13 +2,13 @@
 
 <img src="logo/logo.svg" width="800" alt="PartiSplit Logo">
 
-# PartiSplit <br>v1.0.1
+# PartiSplit <br>v1.0.2
 **PDF scores ➔ individual sheet music parts**<br>
 [Manuel Pollhammer](https://www.pollhammer.org)
 
 <p>
   <picture><img src="https://img.shields.io/badge/Android-5.0%2B-3DDC84?logo=android&logoColor=white" alt="Android"></picture>
-  <picture><img src="https://img.shields.io/badge/version-1.0.1-176c65" alt="Version"></picture>
+  <picture><img src="https://img.shields.io/badge/version-1.0.2-176c65" alt="Version"></picture>
   <picture><img src="https://img.shields.io/badge/Internet%20permission-none-success" alt="Offline"></picture>
   <picture><img src="https://img.shields.io/badge/cost-free-success" alt="Cost"></picture>
   <picture><img src="https://img.shields.io/badge/languages-9-blue" alt="Languages"></picture>
@@ -16,7 +16,7 @@
 
 <p>
   <picture><img src="./logo/google-play.svg" height="28" alt="Google Play download (not yet available)" title="Not yet available on Google Play"></picture>&nbsp;
-  <a href="https://github.com/pollhammer/PartiSplit/releases/download/partisplit_v1.0.1/PartiSplit-v1.0.1.apk"><img src="./logo/github-apk-download.svg" height="28" alt="Download PartiSplit v1.0.1 APK from GitHub"></a>
+  <a href="https://github.com/pollhammer/PartiSplit/releases/download/partisplit_v1.0.2/PartiSplit-v1.0.2.apk"><img src="./logo/github-apk-download.svg" height="28" alt="Download PartiSplit v1.0.2 APK from GitHub"></a>
 </p>
 
 </div>
@@ -56,6 +56,11 @@ PartiSplit is inspired by [Partifi](https://partifi.org), a well-established web
 6. **Language:** Use the flag and language selector at the top right. Choose English, German, Italian, Spanish, French, Russian, Japanese, Simplified Chinese or Polish. English is the default; the last selected language is remembered.
 
 ---
+
+## 🛠️ New in v1.0.2: Legal notice
+
+* The website, GitHub repository and privacy policy now have distinct icons and a little more space between links.
+* The privacy link is labelled **Privacy policy** in every app language.
 
 ## 🛠️ New in v1.0.1: Android 16 & Privacy
 
