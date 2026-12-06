@@ -78,12 +78,13 @@ PartiSplit is inspired by [Partifi](https://partifi.org), a well-established web
 ## Screenshots
 
 <p align="left">
-  <a href="./screenshots/score-editor.jpg"><img src="./screenshots/score-editor.jpg" alt="Score editor with labeled vocal parts" width="125"></a>
+  <a href="./screenshots/score-editor.jpg"><img src="./screenshots/score-editor.jpg" alt="Score editor with labeled vocal parts and red separators" width="125"></a>
+  <a href="./screenshots/project-actions.jpg"><img src="./screenshots/project-actions.jpg" alt="Project actions: open, rename or delete a saved score" width="125"></a>
   <a href="./screenshots/menu.jpg"><img src="./screenshots/menu.jpg" alt="Main menu with Help, Settings, Contact and Legal notice" width="125"></a>
-  <a href="./screenshots/settings.jpg"><img src="./screenshots/settings.jpg" alt="Settings with detection, PDF quality and navigation options" width="125"></a>
-  <a href="./screenshots/project-actions.jpg"><img src="./screenshots/project-actions.jpg" alt="Actions for a saved PDF project" width="125"></a>
-  <a href="./screenshots/help.jpg"><img src="./screenshots/help.jpg" alt="Built-in help for splitting a score" width="125"></a>
-  <a href="./screenshots/legal-notice.jpg"><img src="./screenshots/legal-notice.jpg" alt="PartiSplit legal notice" width="125"></a>
+  <a href="./screenshots/settings.jpg"><img src="./screenshots/settings.jpg" alt="Settings for detection, PDF quality, presets and navigation" width="125"></a>
+  <a href="./screenshots/language.jpg"><img src="./screenshots/language.jpg" alt="Language picker with nine interface languages" width="125"></a>
+  <a href="./screenshots/help.jpg"><img src="./screenshots/help.jpg" alt="Built-in guide to splitting and exporting a score" width="125"></a>
+  <a href="./screenshots/legal-notice.jpg"><img src="./screenshots/legal-notice.jpg" alt="PartiSplit legal notice with privacy policy link" width="125"></a>
 </p>
 
 ---
