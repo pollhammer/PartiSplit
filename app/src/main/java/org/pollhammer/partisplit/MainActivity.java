@@ -176,13 +176,15 @@ public class MainActivity extends Activity {
         info.setSpan(new android.text.style.RelativeSizeSpan(1.08f),0,nameEnd,flags);
         info.append("\n \n");
         info.setSpan(new android.text.style.RelativeSizeSpan(.3f),nameEnd+1,info.length(),flags);
-        info.append("Puch bei Hallein\nSalzburg\n\n").append(tr("Web: ","Web: "));
+        info.append("Puch bei Hallein\nSalzburg\n\n");
+        appendImprintIcon(info,R.drawable.ic_imprint_web);
         appendImprintLink(info,"www.pollhammer.org",()->openExternal("https://www.pollhammer.org"));
-        info.append("\nGitHub: ");
+        info.append("\n");
+        appendImprintIcon(info,R.drawable.ic_imprint_github);
         appendImprintLink(info,"PartiSplit",()->openExternal("https://github.com/pollhammer/PartiSplit"));
         info.append("\n");
-        appendImprintLink(info,tr("Datenschutzerklärung","Privacy policy"),
-            ()->openExternal("https://pollhammer.github.io/PartiSplit/"));
+        appendImprintIcon(info,R.drawable.ic_imprint_privacy);
+        appendImprintLink(info,"Privacy policy",()->openExternal("https://pollhammer.github.io/PartiSplit/"));
         int linkEnd=info.length();
         info.append("\n \n");
         info.setSpan(new android.text.style.RelativeSizeSpan(.45f),linkEnd+1,info.length(),flags);
@@ -197,6 +199,16 @@ public class MainActivity extends Activity {
             message.setLinkTextColor(close.getTextColors());
             message.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
         }
+    }
+
+    private void appendImprintIcon(android.text.SpannableStringBuilder info,int resource){
+        android.graphics.drawable.Drawable icon=getDrawable(resource).mutate();
+        int size=dp(16);
+        icon.setBounds(0,0,size,size);
+        int start=info.length();
+        info.append("\u00a0\u00a0");
+        info.setSpan(new android.text.style.ImageSpan(icon,android.text.style.ImageSpan.ALIGN_BASELINE),
+            start,start+1,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
     }
 
     private void appendImprintLink(android.text.SpannableStringBuilder info,String label,Runnable open){
