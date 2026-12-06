@@ -13,9 +13,7 @@
 ![Languages](https://img.shields.io/badge/languages-9-blue)
 
 <p>
-  <img src="./logo/google-play.svg" height="28" alt="Google Play">
-  <sub>Not yet available</sub>
-  &nbsp;&nbsp;&nbsp;
+  <img src="./logo/google-play.svg" height="28" alt="Google Play download (not yet available)" title="Not yet available on Google Play">&nbsp;
   <a href="https://github.com/pollhammer/PartiSplit/releases/download/partisplit_v1.0.1/PartiSplit-v1.0.1.apk"><img src="./logo/github-apk-download.svg" height="28" alt="Download PartiSplit v1.0.1 APK from GitHub"></a>
 </p>
 
