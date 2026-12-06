@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="logo/logo.svg" width="800" alt="PartiSplit Logo">
+<picture><img src="logo/logo.svg" width="800" alt="PartiSplit Logo"></picture>
 
 # PartiSplit <br>v1.0.2
 **PDF scores ➔ individual sheet music parts**<br>
