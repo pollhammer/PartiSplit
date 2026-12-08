@@ -1,0 +1,52 @@
+name: One-time PartiSplit Play signing transfer
+on:
+  push:
+    branches: [play-signing-import-once]
+    paths: ['.github/workflows/play-signing-import-once.yml']
+permissions: {}
+jobs:
+  wrap:
+    if: github.repository == 'pollhammer/PartiSplit' && github.ref == 'refs/heads/play-signing-import-once' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download and verify official Google PEPK
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS --proto '=https' --max-time 35 https://www.gstatic.com/play-apps-publisher-rapid/signing-tool/prod/pepk.jar -o "$RUNNER_TEMP/pepk.jar"
+          printf '%s  %s\n' aaccc0774b240aa5304bdad2a49865e92f229ca73209ecb6eaafe75dc858e24e "$RUNNER_TEMP/pepk.jar" | sha256sum --check
+      - name: Encrypt the existing key without exporting raw material
+        shell: bash
+        env:
+          PARTISPLIT_SIGNING_BUNDLE: ${{ secrets.PARTISPLIT_SIGNING_BUNDLE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          cd "$work"
+          test -n "$PARTISPLIT_SIGNING_BUNDLE"
+          printf '%s' "$PARTISPLIT_SIGNING_BUNDLE" | base64 --decode > bundle.zip
+          unset PARTISPLIT_SIGNING_BUNDLE
+          unzip -p bundle.zip signing.p12 > signing.p12
+          unzip -p bundle.zip password.txt > password.txt
+          rm bundle.zip
+          test -s signing.p12 && test -s password.txt
+          keytool -exportcert -storetype PKCS12 -keystore signing.p12 -alias partisplit -storepass:file password.txt > signing.cer 2>/dev/null
+          test "$(sha256sum signing.cer | cut -d' ' -f1)" = 097ba34ec5ad13ad42703dc754830f0ea98b7c05b812b45752287d666908e6ee
+          printf '%s' 'LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUlJQm9qQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FZOEFNSUlCaWdLQ0FZRUF3WlpJb0FFZVA2ajJFWWMyaCtSeQpBbTJYTTBrWEpHVGZuR0Vub0xqdlNvOFVHRkM3Mm5pR05GSXpuSE9veERrZ0l5RlZ4Y2NSNmhEb3pEK3VPNkU5CjRBZGR6SkQvS0xvVGR0ZzMwL2RkaW9FdkhoSnBPWEtGVm5oZXBvV25mR21yVWxzODVjeFRTTW40b1FLaVVjeTgKRjM4TnN2Z0htWituNG5PaVBDcXozU2VyTlg2dSt6T0MyM3VrSC8rU3BEM0ZWemtTV2lsYlVtTUVObUhyelJ4RgowS0JIbkxMZVdQQkFTdnJJRngvTkgrRzdxRVppckVPNGNVSDFvRngrWStSOTg5SkJNaU80T1ZUdDRlV3BKK0kyCmVkajE1ckVUa2xFVlBENlVTQStXYnVzVWR0cmdpN2plMEJaOGpaOGVQc0x4WTJLaGZYVzh0MzZmb0ZyTFhxdHoKTEJvbjBGRll5M3VScXhsZWFmV2dwcFJhb0xqTWVySUw3SUZSRjhFMGNlQjVDRHhxWEMrMEpyd0lKdE5xRXc0Lwp1Mm9keUFtcFd5RzM1SUdPLzJLQS9jbnZwdGNuZVVuVzZHWmFkT0xkUFB3UHRoazBQVTRaZFVSeHVUNjZtcUMwCi9QSzNEQmZ1UGdVdlRRYS84VkJPaHA2RDhyZGUyMjZyNGRKZG0yNE43aFRWQWdNQkFBRT0KLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0tCg==' | base64 --decode > google-public.pem
+          printf '%s' 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVMekNDQXBlZ0F3SUJBZ0lVUDhsbHU2TWJFaFpTQ0hnUDkrUlJwaTdza1RFd0RRWUpLb1pJaHZjTkFRRUwKQlFBd0p6RWxNQ01HQTFVRUF3d2NVR0Z5ZEdsVGNHeHBkQ0J2Ym1VdGRHbHRaU0IwY21GdWMyWmxjakFlRncweQpOakV5TURnd09ETTRNalJhRncweU5qRXlNVEF3T0RNNE1qUmFNQ2N4SlRBakJnTlZCQU1NSEZCaGNuUnBVM0JzCmFYUWdiMjVsTFhScGJXVWdkSEpoYm5ObVpYSXdnZ0dpTUEwR0NTcUdTSWIzRFFFQkFRVUFBNElCandBd2dnR0sKQW9JQmdRQ3MyUnhzWGJoSXBzSVZub0xQM2NsM3c4THQ1SmJhczQ0QTZrTHJ0RlZZNVNZVFFXRThWbER2MkF0NgptbkJNSFJReTZ2ZUs4dkwxdkF2UFI0dmMrUTJEVTJON1dTL0pkdUtKdm1ycnYvOUltNGZielpFVUxaZXk5cXNnCmhJUENZcHZPdmMwSVlOdCtxT0gxVHA0Tk1udFJid3M2N0NKZjJWaUJicTB1cHNjTTNpcUM4blMyT1JoanZUK0cKNUZPTVZnMmFwNGJmZmVxazBGUElsUUhlN0xXRlNkYXlEVGh5WnNYVHU3UlhSWHErSjA2ZGlPY1FkdDVVbVVLbgpPMWFpQzdmTWlWOHJjUC9SaWd1VXdHSWZoNU1TUlNrL1dCRHJSKzU5VjFtOW9oNHNDc1o2d3RxSDB3b3o4YjQvCmVja1A4ZHdUSllBNDlQcG9vU2tyYytpUDdaejBaZlFrbVAzTElhNDlOaVAyb0YrcFBtZy9McU9mSFV0b0VrN0gKRjZ1T0M5RENYdGd2V3c3cnNJOGpCdjREaExTbEhIbjlaSkpYdnpTMjJLWFhNMmhPRkhxVVFWb0poWkFhb2dPVApDYmIySHF3ZUJpV3J5K0lDU3c3eHNlQXhoWERscFRMc3AyQlpoMDZXdG9YcUlxcURWWG9SazR1L2dJU2dnTEwwCkdiR1hiWnNDQXdFQUFhTlRNRkV3SFFZRFZSME9CQllFRkdwcjBYQlBidVR4K25MWVNEbXJRdHR1ejhJUE1COEcKQTFVZEl3UVlNQmFBRkdwcjBYQlBidVR4K25MWVNEbXJRdHR1ejhJUE1BOEdBMVVkRXdFQi93UUZNQU1CQWY4dwpEUVlKS29aSWh2Y05BUUVMQlFBRGdnR0JBQnpTOWowRlNMaE1ORmxBTWsrai9nbmRMdnVscW9zdjNOTHdxYXJPClM3UnorcVUvL3Y4MGhNcmFDNmlrME9YUHBCY2J2ck56dkV0aWduQnM4bUQzdlJ5RHZKN3BsMjdsa0VxNmdSZ0kKL2VBY1NNSUFTWTZnRFpkYzV6YURWSzBvQnJVTExFVm45UUpPSGtNS3c3cGlhenpFVVNKamY4NnltdDYzYTdWawpkRnMycFVOTzFjbWtla1FoRlVEdm5Ka0Jtc1prTWhIUEljNU9KS0tDMEJ2MjFHQlZvR0dOTjh5eGR4Q1NFNTByCmN1TWoxb2ErVWp0SzZOUzVweTdSdmtuV2FuRnI0SC9reWpuZEg5ai9vaWQ1Y0hlajlWSWdBMXVWdURENWNKdVEKejhOb2tMcWo4cXJycmg0MUR4dSt5N3ZIMVBxM0lSMzdGaXJ2NjRpMVRHKzRqaHA0Rk15MFFyZnpna1lwR0J2MQpoN21vQjNtUy9zZnErc082UlYxQ0ovZ2ZyYUQrL2o2UTYvak55ZGtHZnVXblljekNiYi9ua1VRQm0zZzlEZWpwCk1Pb2d4QUVCT2RUNzdnM0NWVzMrajFoVDVoUHdBSDZzU1lWSE8vckpqUGFMNGVPeVRQOVZDaWhjdmQ2QXdHa1YKamZDSUdjTGEzSGUxMFFRZEhDbnowSEUvNEE9PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==' | base64 --decode > transfer.crt
+          printf '%s' 'aW1wb3J0IGVycm5vLCBvcywgcHR5LCBzZWxlY3QsIHN5cywgdGltZQpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKaWYgbGVuKHN5cy5hcmd2KTwzOgogICAgcmFpc2UgU3lzdGVtRXhpdCgiTWlzc2luZyBpbnB1dHMiKQpwYXNzd29yZCA9IFBhdGgoc3lzLmFyZ3ZbMV0pLnJlYWRfYnl0ZXMoKS5yc3RyaXAoYidcclxuJykKaWYgbm90IHBhc3N3b3JkIG9yIGFueShjPDMyIGZvciBjIGluIHBhc3N3b3JkKToKICAgIHJhaXNlIFN5c3RlbUV4aXQoIkludmFsaWQga2V5c3RvcmUgcGFzc3BocmFzZSBmb3JtYXQiKQpwaWQsIHR0eSA9IHB0eS5mb3JrKCkKaWYgcGlkID09IDA6CiAgICBvcy5leGVjdnAoc3lzLmFyZ3ZbMl0sIHN5cy5hcmd2WzI6XSkKdHJ5OgogICAgb3V0cHV0ID0gYicnCiAgICBzZW50ID0gc2V0KCkKICAgIHN0b3AgPSB0aW1lLm1vbm90b25pYygpKzM1CiAgICB3aGlsZSB0aW1lLm1vbm90b25pYygpIDwgc3RvcDoKICAgICAgICBpZiBub3Qgc2VsZWN0LnNlbGVjdChbdHR5XSwgW10sIFtdLCAxLjApWzBdOgogICAgICAgICAgICBjb250aW51ZQogICAgICAgIHRyeToKICAgICAgICAgICAgbXNnID0gb3MucmVhZCh0dHksNDA5NikKICAgICAgICBleGNlcHQgT1NFcnJvciBhcyBlOgogICAgICAgICAgICBpZiBlLmVycm5vID09IGVycm5vLkVJTzoKICAgICAgICAgICAgICAgIGJyZWFrCiAgICAgICAgICAgIHJhaXNlCiAgICAgICAgaWYgbm90IG1zZzoKICAgICAgICAgICAgYnJlYWsKICAgICAgICBvdXRwdXQgPSAob3V0cHV0ICsgbXNnKVstMTYzODQ6XQogICAgICAgIGZvciBwcm9tcHQgaW4gKGIiRW50ZXIgcGFzc3dvcmQgZm9yIHN0b3JlIixiIkVudGVyIHBhc3N3b3JkIGZvciBrZXkiKToKICAgICAgICAgICAgaWYgcHJvbXB0IGluIG91dHB1dCBhbmQgcHJvbXB0IG5vdCBpbiBzZW50OgogICAgICAgICAgICAgICAgb3Mud3JpdGUodHR5LHBhc3N3b3JkK2InXG4nKQogICAgICAgICAgICAgICAgc2VudC5hZGQocHJvbXB0KQogICAgZWxzZToKICAgICAgICBvcy5raWxsKHBpZCw5KQogICAgICAgIG9zLndhaXRwaWQocGlkLDApCiAgICAgICAgcmFpc2UgU3lzdGVtRXhpdCgiUEVQSyB0aW1lZCBvdXQiKQogICAgXywgc3RhdHVzID0gb3Mud2FpdHBpZChwaWQsMCkKICAgIGlmIHN0YXR1cyAhPSAwOgogICAgICAgIHJhaXNlIFN5c3RlbUV4aXQoIlBFUEsgZGlkIG5vdCBjb21wbGV0ZSBzdWNjZXNzZnVsbHkiKQpmaW5hbGx5OgogICAgb3MuY2xvc2UodHR5KQo=' | base64 --decode > pepk-quiet.py
+          openssl pkey -pubin -in google-public.pem -noout
+          python3 pepk-quiet.py password.txt java -jar "$RUNNER_TEMP/pepk.jar" --keystore=signing.p12 --alias=partisplit --output=play-import.zip --include-cert --rsa-aes-encryption --encryption-key-path=google-public.pem
+          test -s play-import.zip
+          openssl cms -encrypt -binary -aes-256-cbc -in play-import.zip -outform DER -out "$RUNNER_TEMP/partisplit-play-transfer.cms" -recip transfer.crt -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+          echo 'Existing release certificate matched; encrypted transfer file prepared.'
+      - name: Keep only the twice-encrypted package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: partisplit-play-transfer
+          path: ${{ runner.temp }}/partisplit-play-transfer.cms
+          retention-days: 1
+          if-no-files-found: error
