@@ -1,0 +1,25 @@
+name: Export Android signing tools
+on:
+  push:
+    branches: [release-signing-tools-v0.3.1]
+    paths: ['.github/workflows/export-signing-tools.yml']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Locate Android build tools
+        run: |
+          set -eu
+          DIR="$ANDROID_HOME/build-tools/35.0.0"
+          if [ ! -f "$DIR/lib/apksigner.jar" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
+          fi
+          mkdir -p tools
+          cp "$DIR/lib/apksigner.jar" "$DIR/zipalign" "$DIR/aapt" tools/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-signing-tools
+          path: tools/
+          if-no-files-found: error
