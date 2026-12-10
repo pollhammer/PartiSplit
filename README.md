@@ -2,13 +2,13 @@
 
 <picture><img src="logo/logo.svg" width="800" alt="PartiSplit Logo"></picture>
 
-# PartiSplit <br>v1.0.3
+# PartiSplit <br>v1.0.4
 **PDF scores ➔ individual sheet music parts**<br>
 [Manuel Pollhammer](https://www.pollhammer.org)
 
 <p>
   <picture><img src="https://img.shields.io/badge/Android-5.0%2B-3DDC84?logo=android&logoColor=white" alt="Android"></picture>
-  <picture><img src="https://img.shields.io/badge/version-1.0.3-176c65" alt="Version"></picture>
+  <picture><img src="https://img.shields.io/badge/version-1.0.4-176c65" alt="Version"></picture>
   <picture><img src="https://img.shields.io/badge/Internet%20permission-none-success" alt="Offline"></picture>
   <picture><img src="https://img.shields.io/badge/cost-free-success" alt="Cost"></picture>
   <picture><img src="https://img.shields.io/badge/languages-9-blue" alt="Languages"></picture>
@@ -16,7 +16,7 @@
 
 <p>
   <picture><img src="./logo/google-play.svg" height="28" alt="Google Play download (not yet available)" title="Not yet available on Google Play"></picture>&nbsp;
-  <a href="https://github.com/pollhammer/PartiSplit/releases/download/partisplit_v1.0.3/PartiSplit-v1.0.3.apk"><img src="./logo/github-apk-download.svg" height="28" alt="Download PartiSplit v1.0.3 APK from GitHub"></a>
+  <a href="https://github.com/pollhammer/PartiSplit/releases/download/partisplit_v1.0.4/PartiSplit-v1.0.4.apk"><img src="./logo/github-apk-download.svg" height="28" alt="Download PartiSplit v1.0.4 APK from GitHub"></a>
 </p>
 
 </div>
@@ -54,6 +54,13 @@ PartiSplit is inspired by [Partifi](https://partifi.org), a well-established web
 4. **Preview and export:** Select a part for preview. Swipe left or right to turn pages, pinch to zoom and drag to pan when enlarged. Before exporting, choose one individual part or all parts, then select a local folder.
 5. **Project management:** Reopen, rename or delete projects, or clear the local project list after confirmation.
 6. **Language:** Use the flag and language selector at the top right. Choose English, German, Italian, Spanish, French, Russian, Japanese, Simplified Chinese or Polish. English is the default; the last selected language is remembered.
+
+---
+
+## 🛠️ New in v1.0.4: Zoom & Offline Privacy
+
+* **Zoom:** The “− Zoom” button is disabled at 100% and becomes active again when you zoom in.
+* **Privacy policy:** Read the English or German policy directly from the legal notice, even offline.
 
 ---
 

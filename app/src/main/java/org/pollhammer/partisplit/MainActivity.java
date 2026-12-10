@@ -10,6 +10,8 @@ import android.os.*;
 import android.provider.*;
 import android.view.*;
 import android.widget.*;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import org.json.*;
 import java.io.*;
 import java.util.*;
@@ -18,6 +20,8 @@ import java.util.concurrent.*;
 public class MainActivity extends Activity {
     private static final int PICK_PDF=10, PICK_FOLDER=11;
     private static final int INK=0xff203044;
+    private static final float MIN_ZOOM=1f;
+    private static final String POLICY_ASSET="file:///android_asset/privacy-policy.html";
     private static final String SUPPORT_EMAIL="partisplit@pollhammer.org";
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private File root, project;
@@ -28,10 +32,10 @@ public class MainActivity extends Activity {
     private LinearLayout editor;
     private TextView status, pageLabel, hint;
     private ScoreView score;
-    private Button previous, next;
+    private Button previous, next, zoomOut;
     private boolean addMode=false, busy=false;
     private int selected=-1;
-    private float zoom=1f;
+    private float zoom=MIN_ZOOM;
     private ScrollView scroll;
     private HorizontalScrollView horizontal;
     private ProgressDialog activeProgress;
@@ -59,7 +63,7 @@ public class MainActivity extends Activity {
         void remove(int i){if(i>=0 && i<cuts.size()){cuts.remove(i);String right=names.remove(i+1);if(names.get(i).isEmpty())names.set(i,right);}}
         void reset(List<Float> list){cuts.clear();cuts.addAll(list);names.clear();for(int i=0;i<=cuts.size();i++)names.add("");initialized=true;}
     }
-    @Override public void onCreate(Bundle b){super.onCreate(b);languageCode=Languages.CODES[Languages.index(getSharedPreferences("partisplit_settings",0).getString("language","en"))];if(b!=null){zoom=b.getFloat("zoom",1f);ArrayList<String> restored=b.getStringArrayList("exportParts");if(restored!=null)pendingExportParts=restored;pendingExportProject=b.getString("exportProject","");}root=new File(getFilesDir(),"projects");root.mkdirs();com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(getApplicationContext());vectorMode=getPreferences(0).getBoolean("vector",true);pairMode=getPreferences(0).getBoolean("pairs",false);buildUI();String last=getPreferences(0).getString("last","");if(!last.isEmpty()){File dir=new File(root,last);if(dir.isDirectory())try{openProject(dir);}catch(Exception e){error(e);}}if(b!=null&&project!=null){selected=Math.max(-1,Math.min(current().names.size()-1,b.getInt("selected",-1)));score.invalidate();}}
+    @Override public void onCreate(Bundle b){super.onCreate(b);languageCode=Languages.CODES[Languages.index(getSharedPreferences("partisplit_settings",0).getString("language","en"))];if(b!=null){zoom=b.getFloat("zoom",MIN_ZOOM);ArrayList<String> restored=b.getStringArrayList("exportParts");if(restored!=null)pendingExportParts=restored;pendingExportProject=b.getString("exportProject","");}root=new File(getFilesDir(),"projects");root.mkdirs();com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(getApplicationContext());vectorMode=getPreferences(0).getBoolean("vector",true);pairMode=getPreferences(0).getBoolean("pairs",false);buildUI();String last=getPreferences(0).getString("last","");if(!last.isEmpty()){File dir=new File(root,last);if(dir.isDirectory())try{openProject(dir);}catch(Exception e){error(e);}}if(b!=null&&project!=null){selected=Math.max(-1,Math.min(current().names.size()-1,b.getInt("selected",-1)));score.invalidate();}}
     private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
     private LinearLayout row(){LinearLayout r=new LinearLayout(this);r.setOrientation(LinearLayout.HORIZONTAL);r.setGravity(Gravity.CENTER_VERTICAL);return r;}
     private TextView text(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(INK);return t;}
@@ -92,7 +96,7 @@ public class MainActivity extends Activity {
         status=text(tr("Partitur öffnen · Alles bleibt auf dem Gerät","Open a score · Everything stays on your device"),12);status.setSingleLine(true);status.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);layout.addView(status);
         LinearLayout top=row();layout.addView(top);navigationButton(top,tr("PDF öffnen","Open PDF"),this::pickPdf);navigationButton(top,tr("Projekte","Projects"),this::showProjects);navigationButton(top,tr("Menü","Menu"),this::menu);
         editor=new LinearLayout(this);editor.setOrientation(1);layout.addView(editor,new LinearLayout.LayoutParams(-1,0,1));
-        LinearLayout nav=row();editor.addView(nav);previous=button(nav,tr("‹ Seite","‹ Page"),()->go(pageIndex-1));pageLabel=text("",14);pageLabel.setGravity(Gravity.CENTER);nav.addView(pageLabel,new LinearLayout.LayoutParams(0,-2,1));pageLabel.setOnClickListener(v->jump());next=button(nav,tr("Seite ›","Page ›"),()->go(pageIndex+1));button(nav,"− Zoom",()->setZoom(zoom/1.3f));button(nav,"+ Zoom",()->setZoom(zoom*1.3f));
+        LinearLayout nav=row();editor.addView(nav);previous=button(nav,tr("‹ Seite","‹ Page"),()->go(pageIndex-1));pageLabel=text("",14);pageLabel.setGravity(Gravity.CENTER);nav.addView(pageLabel,new LinearLayout.LayoutParams(0,-2,1));pageLabel.setOnClickListener(v->jump());next=button(nav,tr("Seite ›","Page ›"),()->go(pageIndex+1));zoomOut=button(nav,"− Zoom",()->setZoom(zoom/1.3f));zoomOut.setEnabled(zoom>MIN_ZOOM);button(nav,"+ Zoom",()->setZoom(zoom*1.3f));
         LinearLayout bar=row();editor.addView(bar);button(bar,tr("Erkennen","Detect"),()->new AlertDialog.Builder(this).setTitle(tr("Diese Seite neu erkennen?","Detect staves on this page again?")).setMessage(tr("Vorhandene Trennlinien und Namen dieser Seite werden ersetzt.","Existing separators and names on this page will be replaced.")).setNegativeButton(tr("Abbrechen","Cancel"),null).setPositiveButton(tr("Erkennen","Detect"),(d,w)->{PageData p=current();p.reset(detect(preview));selected=-1;changed();}).show());button(bar,tr("+ Linie","+ Line"),()->{addMode=!addMode;refreshHint();});button(bar,tr("− Linie","− Line"),this::removeLine);
         LinearLayout namesBar=row();editor.addView(namesBar);button(namesBar,tr("Stimmenfolge","Part sequence"),this::nameSequence);button(namesBar,tr("Stimme","Part"),this::rename);button(namesBar,tr("Leeren","Clear"),()->new AlertDialog.Builder(this).setMessage(tr("Alle Trennlinien und Namen dieser Seite löschen?","Delete all separators and names on this page?")).setNegativeButton(tr("Nein","No"),null).setPositiveButton(tr("Ja","Yes"),(d,w)->{current().reset(Collections.emptyList());selected=0;changed();}).show());
         hint=text("",12);editor.addView(hint);refreshHint();
@@ -121,7 +125,7 @@ public class MainActivity extends Activity {
     private void confirmDelete(File[] dirs){new AlertDialog.Builder(this).setTitle(dirs.length==1?tr("Projekt löschen?","Delete project?"):tr("Alle lokalen Projekte löschen?","Delete all local projects?")).setMessage(tr("Die internen PDF-Kopien und Bearbeitungen werden dauerhaft gelöscht. Originaldateien und bereits exportierte PDFs bleiben erhalten.","The internal PDF copies and edits will be permanently deleted. Original files and previously exported PDFs will be kept.")).setNegativeButton(tr("Abbrechen","Cancel"),null).setPositiveButton(tr("Endgültig löschen","Delete permanently"),(d,w)->{boolean active=false;for(File f:dirs)if(f.equals(project))active=true;if(active){project=null;pages.clear();pageCount=0;selected=-1;getPreferences(0).edit().remove("last").apply();if(preview!=null){preview.recycle();preview=null;}editor.setVisibility(View.GONE);status.setText(tr("Partitur öffnen · Alles bleibt auf dem Gerät","Open a score · Everything stays on your device"));}runTask(tr("Lokale Projekte werden gelöscht …","Deleting local projects …"),()->{int done=0;for(File f:dirs){deleteTree(f);progress(++done,dirs.length,tr("Projekte gelöscht","Projects deleted"));}return done;},n->toast(n+tr(" Projekt(e) gelöscht"," project(s) deleted")));}).show();}
     private void deleteTree(File f)throws IOException{File[] children=f.listFiles();if(children!=null)for(File c:children)deleteTree(c);if(f.exists()&&!f.delete())throw new IOException(tr("Löschen fehlgeschlagen: ","Deletion failed: ")+f.getName());}
     private void updateCoverage(){if(progressLabel==null)return;int n=0;for(PageData p:pages.values()){boolean complete=p.initialized;for(String s:p.names)if(s.isEmpty())complete=false;if(complete)n++;}progressLabel.setText(tr("Bearbeitet: ","Completed: ")+n+" / "+pageCount+tr(" Seiten · Zoom "," pages · Zoom ")+Math.round(zoom*100)+" %");}
-    private void setZoom(float z){zoom=Math.max(1f,Math.min(3.5f,z));score.requestLayout();score.invalidate();updateCoverage();if(zoom==1)horizontal.scrollTo(0,0);}
+    private void setZoom(float z){zoom=Math.max(MIN_ZOOM,Math.min(3.5f,z));zoomOut.setEnabled(zoom>MIN_ZOOM);score.requestLayout();score.invalidate();updateCoverage();if(zoom==MIN_ZOOM)horizontal.scrollTo(0,0);}
     private void menu(){
         iconMenu(tr("Menü","Menu"),
             new String[]{tr("Hilfe","Help"),tr("Einstellungen","Settings"),
@@ -141,7 +145,7 @@ public class MainActivity extends Activity {
             new int[]{R.drawable.ic_menu_detect,R.drawable.ic_menu_pdf,R.drawable.ic_menu_presets,
                 R.drawable.ic_menu_pages,R.drawable.ic_menu_zoom},
             new Runnable[]{this::chooseDetection,this::chooseQuality,this::presets,this::jump,
-                ()->{if(project!=null)setZoom(1);}});
+                ()->{if(project!=null)setZoom(MIN_ZOOM);}});
     }
 
     private void iconMenu(String title,String[] choices,int[] icons,Runnable[] actions){
@@ -184,7 +188,7 @@ public class MainActivity extends Activity {
         appendImprintLink(info,"PartiSplit",()->openExternal("https://github.com/pollhammer/PartiSplit"));
         appendImprintLinkGap(info);
         appendImprintIcon(info,R.drawable.ic_imprint_privacy);
-        appendImprintLink(info,"Privacy policy",()->openExternal("https://pollhammer.github.io/PartiSplit/"));
+        appendImprintLink(info,"Privacy policy",this::privacyPolicy);
         int linkEnd=info.length();
         info.append("\n \n");
         info.setSpan(new android.text.style.RelativeSizeSpan(.45f),linkEnd+1,info.length(),flags);
@@ -201,6 +205,32 @@ public class MainActivity extends Activity {
             message.setLinkTextColor(close.getTextColors());
             message.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
         }
+    }
+
+    private void privacyPolicy(){
+        WebView policy=new WebView(this);
+        policy.setBackgroundColor(0xfff2f5f5);
+        policy.getSettings().setJavaScriptEnabled(false);
+        policy.getSettings().setAllowFileAccess(false);
+        policy.getSettings().setAllowContentAccess(false);
+        policy.getSettings().setBlockNetworkLoads(true);
+        policy.setWebViewClient(new WebViewClient(){
+            @Override public boolean shouldOverrideUrlLoading(WebView view,String url){
+                if(url.equals(POLICY_ASSET+"#de")||url.equals(POLICY_ASSET+"#en"))return false;
+                if(url.equals("mailto:"+SUPPORT_EMAIL))contact();
+                else if("https".equals(Uri.parse(url).getScheme()))openExternal(url);
+                return true;
+            }
+        });
+        FrameLayout content=new FrameLayout(this);
+        content.addView(policy,new FrameLayout.LayoutParams(-1,-1));
+        AlertDialog dialog=new AlertDialog.Builder(this).setView(content)
+            .setPositiveButton(tr("Schließen","Close"),null).create();
+        dialog.setOnDismissListener(d->{content.removeView(policy);policy.destroy();});
+        dialog.show();
+        Window window=dialog.getWindow();
+        if(window!=null)window.setLayout(-1, (int)(content.getResources().getDisplayMetrics().heightPixels*.85f));
+        policy.loadUrl(POLICY_ASSET);
     }
 
     private void appendImprintLinkGap(android.text.SpannableStringBuilder info){
