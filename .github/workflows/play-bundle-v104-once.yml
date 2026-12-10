@@ -1,0 +1,70 @@
+name: Prepare encrypted PartiSplit 1.0.4 Play bundle (one time)
+on:
+  push:
+    branches: [play-bundle-v104-once]
+    paths: ['.github/workflows/play-bundle-v104-once.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.event.created == false && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c3c5da021ea027d5806324b04f2d623e7b81e85c
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+          cache-disabled: true
+      - name: Build exact release sources
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 'c3c5da021ea027d5806324b04f2d623e7b81e85c'
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar" || "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36'
+          gradle --no-daemon :app:bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: partisplit-unsigned-aab
+          path: app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 1
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: partisplit-unsigned-aab
+          path: unsigned
+      - name: Sign, verify registered certificate, and encrypt bundle for transfer
+        env:
+          PARTISPLIT_SIGNING_BUNDLE: ${{ secrets.PARTISPLIT_SIGNING_BUNDLE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          d=$(mktemp -d)
+          trap 'rm -rf "$d"' EXIT
+          printf '%s' "$PARTISPLIT_SIGNING_BUNDLE" | base64 -d > "$d/bundle.zip"
+          unset PARTISPLIT_SIGNING_BUNDLE
+          unzip -q "$d/bundle.zip" signing.p12 password.txt -d "$d"
+          test -s "$d/signing.p12" && test -s "$d/password.txt"
+          jarsigner -keystore "$d/signing.p12" -storetype PKCS12 -storepass:file "$d/password.txt" -signedjar "$d/PartiSplit-v1.0.4.aab" unsigned/app-release.aab partisplit
+          rm -f "$d/bundle.zip" "$d/signing.p12" "$d/password.txt"
+          LC_ALL=C jarsigner -verify "$d/PartiSplit-v1.0.4.aab" > "$d/verify.txt"
+          grep -Fx 'jar verified.' "$d/verify.txt"
+          fp=$(LC_ALL=C keytool -printcert -jarfile "$d/PartiSplit-v1.0.4.aab" | awk '/SHA256:/{gsub(/:/,"",$2); print tolower($2)}')
+          test "$fp" = 097ba34ec5ad13ad42703dc754830f0ea98b7c05b812b45752287d666908e6ee
+          printf '%s' 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVLekNDQXBPZ0F3SUJBZ0lVVUgyRUhuWS96Ti9FeTQyVzN0Wi9LKzh2eFhVd0RRWUpLb1pJaHZjTkFRRUwKQlFBd0pURWpNQ0VHQTFVRUF3d2FVR0Z5ZEdsVGNHeHBkQ0IyTVM0d0xqUWdkSEpoYm5ObVpYSXdIaGNOTWpZeApNakV3TVRnMU1UQXhXaGNOTWpZeE1qRXlNVGcxTVRBeFdqQWxNU013SVFZRFZRUUREQnBRWVhKMGFWTndiR2wwCklIWXhMakF1TkNCMGNtRnVjMlpsY2pDQ0FhSXdEUVlKS29aSWh2Y05BUUVCQlFBRGdnR1BBRENDQVlvQ2dnR0IKQU10ZGN5K2hLNnFEa2NSOEdrMjJLSHV5c2NneG5KUTFjUWttcTlnQU1uNHIwQVZkaUZzelpZT0xUVE9jVzNBago5SXk0eHBlMDAyQ0VjVlRVdVdHV0NUZGRIM2hURHB1R0taNDBGVGhRb0dSeUEzNTVmckxIcVB5cUtURTJ4MjA1CnlNTTh3VmttRDc3bitqUXBwTFpLcDRvWVBzREI1aXl3VTZielJqZTZZbjFPT0loR1pXaFI4cnQzbVV5VHdoWEgKTm9IVWpjdkdJOE1EZGJ2VDhtdUFFQTdrZDBKQXBQS0FNR0xLM2pET2lNQWhHb3Fva0tFd1dHSUFlY0tTQXIregpDbFlCNXE1c3BLOEdvN2ZBaVBYcjI2d3dvZ09jSGpxTG0zNWNLNnJ3RkwvWEg1ZytrN2ZudmRMay92bmFabEpZCi9tSnZXRFhQNDF3Nk8yOS9rK0NYTWpiem1Ea2ZCdmoyamIxMHFXQ2lWZzZCUkZvaU1rQythMXZ6TEt3S0k0TmoKanUvZ0F4M1I0eTc0eGtyakEydjdRZjdDTzQ2cG5XeEVkeW5LWnhtbDlzUTdBam9lYVBGTnVkTU5DMDlPcmplRgpRRGpHbUlyQW4vRTJVejNVUFgyZjF1UnF4R1RLVU8yNjJuS1pKR0tpUGpHSzdVbklGSmk1djVmTmQvMXhLTy9TCk9RSURBUUFCbzFNd1VUQWRCZ05WSFE0RUZnUVVQNjJQTkdwd0VwaGJ4SnVwTE96WmxCR2UzTUF3SHdZRFZSMGoKQkJnd0ZvQVVQNjJQTkdwd0VwaGJ4SnVwTE96WmxCR2UzTUF3RHdZRFZSMFRBUUgvQkFVd0F3RUIvekFOQmdrcQpoa2lHOXcwQkFRc0ZBQU9DQVlFQUM4V3JhUkNHeFFiSXhRcHNxS2hNeFFiM2JjeEs1SFFsWGRVUzNaWXRLd0JMCnF5ZmZRcXVrNVRaUDFBM1R0ZVB1MFdicERaejdJMkE5NEdvTVdVSU1HNE9QUmk1YVArUUNmTTdTeFJZRGdQS1AKcFNnd0ZEZGVDQldTdmRuU3J2QmFDQVl4SUhxWnE0VzhTaHk3RDhqbndaa0JoeTZucWptSFlyOE4vRko0c0lXMQpoUmpTM1phRmdaMmxtL3hFQi8wbXNsdDdFempNRHhDRkhjK0t3dHNYL2U4YXQzeHhoUzhyQkc2K1pXeFdFeTdzCmJUUDB6WFZpcEkrMXJCUzBPWGJQVzBJdzJhVkZML3JyZWQ1RE9HOGxhdm1vZFl6S1k4azFvODZYU1duV2NnNkEKb01LQUNlRXB2d1lVek5zaWtJcFplakxBenh0ckZ1c3lNd3I5NGpYRGlpT1I3NG9ZN2c1czFsSkFSSzg2NlhTZgpPQTN2dWlSbDZpcEp4T3lWU1ZCNVMwQWNGM2FoaHBiWnVDcWdOY3RxTjBERXovMjFDOFZkeW5LRFlqREQ4M2NTCjR5REFBNUw2S2k3YWd3ZzZzcm1sWVpwU2FPaFZpNU1BWXVDaTZRY0t6SFVLWGRRNU1BTEFHUmR1ZWJnaUdiZ20KbXJlY2dIUkJQbzNtZ08wdjJhODMKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=' | base64 -d > "$d/recipient.pem"
+          openssl cms -encrypt -binary -aes-256-cbc -in "$d/PartiSplit-v1.0.4.aab" -outform DER -out "$RUNNER_TEMP/PartiSplit-v1.0.4.aab.cms" -recip "$d/recipient.pem" -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: partisplit-play-v104-encrypted
+          path: ${{ runner.temp }}/PartiSplit-v1.0.4.aab.cms
+          if-no-files-found: error
+          retention-days: 1
