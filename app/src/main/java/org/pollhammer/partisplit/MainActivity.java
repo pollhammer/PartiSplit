@@ -175,7 +175,7 @@ public class MainActivity extends Activity {
         info.setSpan(new android.text.style.StyleSpan(Typeface.BOLD),0,nameEnd,flags);
         info.setSpan(new android.text.style.RelativeSizeSpan(1.08f),0,nameEnd,flags);
         info.append("\n \n");
-        info.setSpan(new android.text.style.RelativeSizeSpan(.3f),nameEnd+1,info.length(),flags);
+        info.setSpan(new android.text.style.RelativeSizeSpan(.16f),nameEnd+1,info.length(),flags);
         info.append("Puch bei Hallein\nSalzburg\n\n");
         appendImprintIcon(info,R.drawable.ic_imprint_web);
         appendImprintLink(info,"www.pollhammer.org",()->openExternal("https://www.pollhammer.org"));
@@ -195,6 +195,8 @@ public class MainActivity extends Activity {
         info.setSpan(new android.text.style.ForegroundColorSpan(close.getCurrentTextColor()),0,nameEnd,flags);
         TextView message=dialog.findViewById(android.R.id.message);
         if(message!=null){
+            message.setPadding(message.getPaddingLeft(),message.getPaddingTop()+dp(6),
+                message.getPaddingRight(),message.getPaddingBottom());
             message.setText(info);
             message.setLinkTextColor(close.getTextColors());
             message.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
