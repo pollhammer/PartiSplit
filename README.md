@@ -57,7 +57,7 @@ PartiSplit is inspired by [Partifi](https://partifi.org), a well-established web
 
 ---
 
-## 🛠️ New in v1.0.2: Android 16 & Privacy
+## 🛠️ New in v1.0.3: Android 16 & Privacy
 
 * **Android 16:** PartiSplit now targets API level 36, with the editor and controls kept clear of the system bars. Android 5.0 remains the minimum version.
 * **Legal notice:** The developer name matches the link colour, and the app version appears below the links.
